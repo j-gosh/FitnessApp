@@ -1,3 +1,12 @@
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - macos/**
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
 include: package:flutter_lints/flutter.yaml
 
 linter:
@@ -12,6 +21,8 @@ linter:
     - only_throw_errors
     - prefer_final_in_for_each
     - prefer_single_quotes
+    - require_trailing_commas
+    - sort_constructors_first
     - empty_statements
     - hash_and_equals
     - no_duplicate_case_values

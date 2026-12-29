@@ -4,7 +4,7 @@ A comprehensive Flutter mobile application for fitness enthusiasts to track thei
 
 ## 🏗️ Architecture
 
-This app follows **Clean Architecture** principles with feature-based organization:
+This app uses a simplified, feature-first architecture with enforced import boundaries. See the [architecture guide](docs/flutter-architecture-guide.md).
 
 - **State Management**: Hooks Riverpod + Flutter Hooks
 - **Backend**: Firebase (Firestore, Auth) 
@@ -114,30 +114,33 @@ flutter build ios          # iOS
 # Testing and analysis
 flutter test               # Run tests
 flutter analyze           # Static analysis
+bash tool/check_boundaries.sh  # Import and folder rules
 flutter clean             # Clean build artifacts
 ```
 
 ## 🏗️ Project Structure
 
-The app follows Clean Architecture with clear separation of concerns:
+Dependencies flow one way: features → services → data. Features never import each other.
 
 ```
 lib/
-├── core/                  # Core functionality
-│   ├── constants/         # App-wide constants
-│   ├── errors/           # Error handling
-│   ├── network/          # Network utilities
-│   ├── providers/        # Dependency injection
-│   └── usecases/         # Base use case interface
-├── features/             # Feature modules
-│   ├── authentication/   # User auth (Clean Architecture)
-│   ├── nutrition/        # Nutrition tracking
-│   ├── workout/          # Exercise tracking
-│   └── profile/          # User profile
-├── shared/               # Shared components
-│   ├── themes/           # App theming
-│   └── widgets/          # Reusable widgets
-└── view/ (legacy)        # Legacy UI components
+├── routes/               # Router config and route names
+├── data/                 # Models, repositories and shared providers by domain
+│   ├── core/             # Firebase, network, failures, local storage setup
+│   ├── auth/
+│   ├── user/
+│   ├── nutrition/
+│   ├── workout/
+│   └── health/
+├── services/             # Logic that coordinates several repositories
+├── features/             # Screens and screen state
+│   ├── auth/
+│   ├── home/
+│   ├── nutrition/
+│   ├── profile/
+│   ├── results/
+│   └── workout/
+└── shared/               # Theme, constants and utilities
 ```
 
 ## 🔧 Technologies Used
@@ -161,11 +164,10 @@ lib/
 - User authentication and profile management
 - Food database integration with search
 - Workout program suggestions
-- Clean architecture foundation
+- Feature-first architecture with enforced boundaries
 - Offline data persistence
 
 ### 🔄 In Progress
-- Migration from legacy views to Clean Architecture
 - Enhanced workout tracking with exercise logging
 - Improved error handling and user feedback
 - Performance optimizations
@@ -191,4 +193,4 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ---
 
-*This is an ongoing project showcasing modern Flutter development practices with Clean Architecture, state management, and Firebase integration.*
+*This is an ongoing project showcasing modern Flutter development practices with feature-first architecture, state management, and Firebase integration.*
