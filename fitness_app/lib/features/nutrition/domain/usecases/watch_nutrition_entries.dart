@@ -1,9 +1,3 @@
-/// Use case: stream logged food entries for a specific meal on a given date.
-///
-/// Returns a `Stream<Either<Failure, List<NutritionEntry>>>` that stays live
-/// and emits a new list whenever entries are added or removed in Firestore.
-/// Used by `mealEntriesProvider` to keep the diet tab up to date in real time.
-library;
 
 import 'package:equatable/equatable.dart';
 import 'package:fitness_app/core/errors/failures.dart';

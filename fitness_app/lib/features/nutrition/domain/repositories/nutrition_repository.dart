@@ -1,17 +1,3 @@
-/// Abstract contract for all nutrition data operations.
-///
-/// Covers four concerns:
-/// 1. **Meal entries** — add, delete, one-time fetch, and real-time stream of
-///    logged food items per user/date/meal type.
-/// 2. **Daily macro totals** — real-time stream and save/update of the running
-///    calorie/macro sum consumed on a given date.
-/// 3. **Macro targets** — the user's personalised daily goals (calculated from
-///    their profile and stored in Firestore).
-/// 4. **Recipes** — CRUD for user-created recipes.
-/// 5. **Food search** — queries the OpenFoodFacts API and returns raw maps
-///    containing name, calories, macros, and image URL.
-library;
-
 import 'package:fitness_app/core/errors/failures.dart';
 import 'package:fitness_app/features/nutrition/domain/entities/nutrition_entry.dart';
 import 'package:fitness_app/features/nutrition/domain/entities/recipe.dart';

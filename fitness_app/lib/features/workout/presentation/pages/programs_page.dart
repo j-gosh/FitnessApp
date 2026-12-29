@@ -1,15 +1,3 @@
-/// Workout programs browser page.
-///
-/// Fetches programs from Firestore via `workoutProgramsProvider`. If the
-/// collection is empty, falls back to three hard-coded category cards
-/// (Lower Body, Upper Body, Cardio) that each fetch their own Firestore
-/// document via `workoutProgramProvider`. Each card expands to show the
-/// exercise list with name, instructions, and duration.
-///
-/// On a Firestore error, `_StaticProgramsList` renders the three categories
-/// without any exercise detail.
-library;
-
 import 'package:fitness_app/features/workout/presentation/providers/workout_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';

@@ -1,14 +1,3 @@
-/// Main shell page with bottom tab navigation.
-///
-/// [HomePage] uses a `DefaultTabController` with three tabs:
-/// 1. Programs — workout programs browser
-/// 2. Diet — daily nutrition tracker
-/// 3. Results — progress and health metrics
-///
-/// The bottom nav bar height is adjusted for iOS to account for the home
-/// indicator safe area.
-library;
-
 import 'dart:io';
 
 import 'package:fitness_app/features/nutrition/presentation/pages/diet_page.dart';

@@ -1,13 +1,3 @@
-/// Riverpod providers that instantiate domain-layer use cases.
-///
-/// Each use case is a thin callable class that delegates to a repository.
-/// Providing them via Riverpod means the UI can access them with
-/// `ref.read(signInWithEmailProvider)` without knowing anything about
-/// which repository implementation is backing them.
-///
-/// Grouped by feature: Authentication, Nutrition, Workout.
-library;
-
 import 'package:fitness_app/core/providers/repository_providers.dart';
 import 'package:fitness_app/features/authentication/domain/usecases/sign_in_with_email.dart';
 import 'package:fitness_app/features/authentication/domain/usecases/sign_out.dart';

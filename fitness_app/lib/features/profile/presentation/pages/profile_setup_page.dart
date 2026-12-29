@@ -1,19 +1,3 @@
-/// 4-step onboarding wizard for new users to complete their profile.
-///
-/// Shown automatically by the router when `user.age == 0` or `user.name` is
-/// empty. Uses a `PageView` with `NeverScrollableScrollPhysics` so the user
-/// can only advance via the "Next" buttons (or go back via the AppBar arrow).
-///
-/// Pages in order:
-/// 1. `_BasicInfoPage` — name, gender, age, weight, height.
-/// 2. `_ActivityGoalPage` — activity level and fitness goal (lose/gain weight).
-/// 3. `_GoalReasonPage` — reason for the chosen goal.
-/// 4. `_SummaryPage` — review inputs, see calculated macros, and save.
-///
-/// On save, writes the profile to Firestore AND saves macro targets, then
-/// navigates to `/`.
-library;
-
 import 'package:fitness_app/core/providers/repository_providers.dart';
 import 'package:fitness_app/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:fitness_app/features/profile/presentation/providers/profile_providers.dart';

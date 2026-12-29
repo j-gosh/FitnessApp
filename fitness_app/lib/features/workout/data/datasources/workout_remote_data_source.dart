@@ -1,14 +1,3 @@
-/// Firestore data source for workout programs and exercise history.
-///
-/// Firestore layout:
-/// - `exercises/{category}` — workout program documents (lower/upper/cardio).
-///   Each contains a `description` string and an `exercises` array.
-/// - `workoutHistory/{userId}/dailyData/{YYYY-M-D}` — one document per
-///   session storing `caloriesBurned` and `currentWeight`.
-/// - `goals/{userId}` — user goal document with `calorieGoal`, `currentWeight`,
-///   `goalWeight`.
-library;
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fitness_app/core/errors/exceptions.dart';
 

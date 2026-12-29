@@ -1,10 +1,3 @@
-/// Use case: log a completed exercise session for the current user.
-///
-/// Generates a UUID for the new `Exercise` and delegates to
-/// `WorkoutRepository.addExercise`, which writes calories burned and current
-/// weight to `workoutHistory/{userId}/dailyData/{YYYY-M-D}`.
-library;
-
 import 'package:equatable/equatable.dart';
 import 'package:fitness_app/core/errors/failures.dart';
 import 'package:fitness_app/core/usecases/usecase.dart';

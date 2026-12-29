@@ -1,13 +1,4 @@
-/// Modal bottom sheet for searching and logging a food item.
-///
-/// Shown when the user taps "Add {Meal}" in `DietPage`. Flow:
-/// 1. User types a query → `foodSearchProvider` hits OpenFoodFacts.
-/// 2. User taps a result → product detail + serving input appears.
-/// 3. User taps "Add Item" → entry is written to Firestore and daily macro
-///    totals are updated atomically using `updateDailyMacros`.
-///
-/// Requires `mealType`, `date`, and `userId` from the calling widget.
-library;
+
 
 import 'package:fitness_app/core/providers/repository_providers.dart';
 import 'package:fitness_app/features/nutrition/domain/entities/nutrition_entry.dart';

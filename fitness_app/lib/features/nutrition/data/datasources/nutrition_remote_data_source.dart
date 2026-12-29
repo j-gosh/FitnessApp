@@ -1,18 +1,3 @@
-/// Firestore + OpenFoodFacts data source for nutrition data.
-///
-/// Firestore collection layout:
-/// - `{mealType}Items/{userId}/{YYYY-M-D}/` — documents per food entry per
-///   meal per day (e.g. `breakfastItems/uid/2024-6-1/`).
-/// - `userDailyMacros/{userId}/{YYYY-M-D}/totals` — running macro totals for
-///   a given day.
-/// - `userDailyMacroTotals/{userId}` — the user's target macros.
-/// - `usersData/{userId}/recipes/` — user-created recipe documents.
-///
-/// Food search hits the OpenFoodFacts v3 API and returns per-serving macros.
-/// Recipes are serialised/deserialised by the private `_recipeFromFirestore`
-/// and `_recipeToFirestore` helpers at the bottom of the file.
-library;
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fitness_app/core/errors/exceptions.dart';
 import 'package:fitness_app/features/nutrition/data/models/nutrition_entry_model.dart';

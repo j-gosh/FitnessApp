@@ -1,16 +1,3 @@
-/// App router configuration using GoRouter.
-///
-/// [routerProvider] builds a `GoRouter` that watches [authStateProvider] and
-/// applies redirect logic on every navigation event:
-///
-/// - `/splash` — shown while auth state is loading; redirects to `/` or
-///   `/auth` once resolved.
-/// - Unauthenticated users are always redirected to `/auth`.
-/// - Authenticated users whose profile is incomplete (`age == 0` or empty
-///   name) are redirected to `/profile/setup` before reaching any other route.
-/// - Authenticated users with a complete profile on `/auth` are bounced to `/`.
-library;
-
 import 'package:fitness_app/features/authentication/presentation/pages/auth_page.dart';
 import 'package:fitness_app/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:fitness_app/features/home/presentation/pages/home_page.dart';

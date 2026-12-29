@@ -1,15 +1,3 @@
-/// Riverpod providers for the profile setup wizard and profile actions.
-///
-/// - `profileSetupProvider` — `StateNotifierProvider` holding ephemeral form
-///   state (`ProfileSetupState`) collected across the 4-page setup wizard.
-///   Reset automatically when the provider is disposed.
-/// - `saveProfileProvider` — family provider that writes the completed profile
-///   to Firestore via `AuthRepository.updateUserProfile`.
-/// - `profileLoadingProvider` — simple bool flag for the save button spinner.
-/// - `profileErrorProvider` — holds any error message from the save action.
-/// - `profileSignOutProvider` — signs the user out from the profile page.
-library;
-
 import 'package:fitness_app/core/providers/repository_providers.dart';
 import 'package:fitness_app/core/providers/use_case_providers.dart';
 import 'package:fitness_app/core/usecases/usecase.dart';

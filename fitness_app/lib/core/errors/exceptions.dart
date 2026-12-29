@@ -13,8 +13,6 @@
 /// - [NetworkException] — no internet connection
 /// - [AuthException] — Firebase Auth failure (carries a human-readable message)
 /// - [ValidationException] — user input failed validation rules
-library;
-
 /// Thrown when a Firestore or backend API call fails unexpectedly.
 class ServerException implements Exception {
   const ServerException();

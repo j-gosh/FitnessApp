@@ -1,12 +1,4 @@
-/// Platform-specific health data type lists for the `health` package.
-///
-/// iOS and Android expose different `HealthDataType` subsets. `HealthDataTypes`
-/// provides separate lists for each platform so permission requests and data
-/// queries use only the types available on the current device.
-///
-/// Pass the appropriate list to `Health.requestAuthorization` and
-/// `Health.getHealthDataFromTypes` calls.
-library;
+
 
 import 'package:health/health.dart';
 

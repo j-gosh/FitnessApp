@@ -1,18 +1,3 @@
-/// Riverpod providers for the nutrition / diet feature.
-///
-/// - `selectedDateProvider` — the date currently viewed in the diet tab.
-///   Changing it causes all meal and macro providers to re-fetch automatically.
-/// - `mealEntriesProvider` — family stream of food entries for one meal type
-///   on the selected date.
-/// - `dailyMacrosProvider` — stream of the user's total consumed macros today.
-/// - `macroTargetsProvider` — one-time fetch of the user's personalised macro
-///   goals (set during profile setup).
-/// - `foodSearchProvider` — family future that queries OpenFoodFacts; returns
-///   `[]` immediately when the query string is empty.
-/// - `savedRecipesProvider` — fetches the user's saved recipes.
-/// - `addEntryProvider` — fire-and-forget action provider for adding an entry.
-library;
-
 import 'package:fitness_app/core/providers/repository_providers.dart';
 import 'package:fitness_app/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:fitness_app/features/nutrition/domain/entities/nutrition_entry.dart';

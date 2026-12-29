@@ -1,14 +1,3 @@
-/// Daily diet tracking page.
-///
-/// Shows a tabbed view (Breakfast / Lunch / Dinner / Snacks) with a date
-/// navigator at the top and a macro summary bar below it. Each tab is a
-/// `_MealTabView` that streams entries from Firestore in real time.
-///
-/// Tapping "Add {Meal}" opens `AddFoodPage` in a modal bottom sheet.
-/// The macro bar compares consumed macros (`dailyMacrosProvider`) against the
-/// user's personalised targets (`macroTargetsProvider`).
-library;
-
 import 'package:fitness_app/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:fitness_app/features/nutrition/domain/entities/nutrition_entry.dart';
 import 'package:fitness_app/features/nutrition/presentation/pages/add_food_page.dart';

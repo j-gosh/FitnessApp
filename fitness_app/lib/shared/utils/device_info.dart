@@ -1,16 +1,4 @@
-/// Device and screen information utilities.
-///
-/// `DeviceInfo` is a static helper class for reading platform, screen size,
-/// orientation, and device type at runtime. `DeviceScreenInfo` is the data
-/// object returned by `DeviceInfo.getDeviceInfo()`.
-///
-/// Device type is determined by shortest-side breakpoint:
-/// - Mobile: `< 600dp` → phone, `≥ 600dp` → tablet.
-/// - Desktop platforms (macOS, Windows, Linux) are always `DeviceType.desktop`.
-///
-/// Use these helpers when building responsive layouts that need to behave
-/// differently on phone vs tablet vs desktop.
-library;
+
 
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';

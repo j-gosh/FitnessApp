@@ -1,9 +1,3 @@
-/// Use case: fetch the exercise history for a user, optionally filtered by date.
-///
-/// Returns the full `workoutHistory/{userId}/dailyData` subcollection as a list
-/// of `Exercise` entities. When `date` is null, all sessions are returned.
-library;
-
 import 'package:equatable/equatable.dart';
 import 'package:fitness_app/core/errors/failures.dart';
 import 'package:fitness_app/core/usecases/usecase.dart';

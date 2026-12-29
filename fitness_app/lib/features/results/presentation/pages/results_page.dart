@@ -1,15 +1,3 @@
-/// Results / progress page showing steps, calories burned, and workout history.
-///
-/// On init, requests Health permissions and fetches today's step count from
-/// the platform health API (iOS HealthKit / Android Health Connect).
-/// Displays:
-/// - Steps card — live step count for the last 24 hours.
-/// - Calories burned card — summed from `exerciseHistoryDataProvider`, shown
-///   as a progress bar against the user's calorie goal.
-/// - Current goal card — the user's fitness goal string from their profile.
-/// - Workout history list — each past session with date and calories burned.
-library;
-
 import 'dart:io';
 
 import 'package:fitness_app/features/authentication/presentation/providers/auth_providers.dart';

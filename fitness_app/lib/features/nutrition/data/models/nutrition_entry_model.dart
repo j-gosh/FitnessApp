@@ -1,12 +1,3 @@
-/// Data-layer model for `NutritionEntry` with Firestore serialisation.
-///
-/// Extends the domain entity and adds `fromFirestore` / `toFirestore` methods.
-/// Note that Firestore stores quantity as `count` (integer servings) and
-/// macros as integers — fractional values are rounded on write.
-/// The `id`, `userId`, `date`, and `mealType` are not stored inside the
-/// document itself; they come from the Firestore document path.
-library;
-
 import 'package:fitness_app/features/nutrition/domain/entities/nutrition_entry.dart';
 
 class NutritionEntryModel extends NutritionEntry {

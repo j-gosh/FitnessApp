@@ -1,14 +1,3 @@
-/// Concrete implementation of `WorkoutRepository`.
-///
-/// Converts raw Firestore maps to `Exercise` entities via `_exerciseFromMap`.
-/// The document `id` field (formatted `YYYY-M-D`) is parsed back to a
-/// `DateTime` for the entity's `date` field.
-///
-/// Health data stubs (`getTodaySteps`, `getTodayCaloriesBurned`,
-/// `getHealthData`) return 0 / empty — the actual health queries are done
-/// directly in `ResultsPage` using the `health` package.
-library;
-
 import 'package:fitness_app/core/errors/exceptions.dart';
 import 'package:fitness_app/core/errors/failures.dart';
 import 'package:fitness_app/features/workout/data/datasources/workout_remote_data_source.dart';

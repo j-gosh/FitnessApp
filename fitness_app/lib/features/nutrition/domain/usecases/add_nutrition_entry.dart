@@ -1,11 +1,3 @@
-/// Use case: log a food item to a specific meal on a given date.
-///
-/// `AddNutritionEntryParams` builds the `NutritionEntry` internally and
-/// generates a UUID for `id`, so callers only need to supply the food data.
-/// After calling this, also call `updateDailyMacros` on the repository to
-/// keep the running daily totals in sync (see `AddFoodPage` for the pattern).
-library;
-
 import 'package:equatable/equatable.dart';
 import 'package:fitness_app/core/errors/failures.dart';
 import 'package:fitness_app/core/usecases/usecase.dart';

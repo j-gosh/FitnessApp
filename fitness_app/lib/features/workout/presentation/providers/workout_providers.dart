@@ -1,16 +1,3 @@
-/// Riverpod providers for the workout / programs feature.
-///
-/// - `workoutProgramsProvider` — fetches all program documents from the
-///   `exercises` collection. Returns an empty list on failure.
-/// - `workoutProgramProvider` — family provider that fetches a single program
-///   by category string (e.g. `'lowerBody'`).
-/// - `exerciseHistoryProvider` — fetches the current user's full exercise log.
-/// - `userGoalsProvider` — reads the user's goals document (calorie goal,
-///   current weight, goal weight). Note: currently reads from the `exercises`
-///   collection with key `'goals'`, which may not match the `goals/{userId}`
-///   document used by `userGoalsDataProvider` in the results feature.
-library;
-
 import 'package:fitness_app/core/providers/repository_providers.dart';
 import 'package:fitness_app/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:fitness_app/features/workout/domain/entities/exercise.dart';

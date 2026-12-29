@@ -1,10 +1,3 @@
-/// Use case: search the OpenFoodFacts database by product name.
-///
-/// Returns a list of raw maps, each containing `name`, `calories`, `protein`,
-/// `fat`, `carbs`, `imageUrl`, `servingSize`, and the raw `product` object.
-/// Results are already normalised to per-serving values by the data source.
-library;
-
 import 'package:equatable/equatable.dart';
 import 'package:fitness_app/core/errors/failures.dart';
 import 'package:fitness_app/core/usecases/usecase.dart';

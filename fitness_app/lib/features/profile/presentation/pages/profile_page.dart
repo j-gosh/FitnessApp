@@ -1,10 +1,3 @@
-/// Read-only profile page showing the user's body stats and fitness goals.
-///
-/// Displays the current user from `currentUserProvider`. If the user is null
-/// (loading), shows a spinner. Includes a "Sign Out" action in the app bar
-/// that calls `profileSignOutProvider`.
-library;
-
 import 'package:fitness_app/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:fitness_app/features/profile/presentation/providers/profile_providers.dart';
 import 'package:flutter/material.dart';

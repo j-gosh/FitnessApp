@@ -1,13 +1,3 @@
-/// Concrete implementation of `NutritionRepository`.
-///
-/// Delegates all calls to `NutritionRemoteDataSource` and maps
-/// `ServerException` to `ServerFailure`. There is currently no local cache
-/// fallback — all reads go to Firestore.
-///
-/// `addNutritionEntry` generates a UUID if the entry's `id` is empty,
-/// which is the normal path when adding new items from the UI.
-library;
-
 import 'package:fitness_app/core/errors/exceptions.dart';
 import 'package:fitness_app/core/errors/failures.dart';
 import 'package:fitness_app/features/nutrition/data/datasources/nutrition_remote_data_source.dart';
