@@ -1,5 +1,5 @@
-import 'package:fitness_app/core/providers/router_providers.dart';
-import 'package:fitness_app/shared/themes/app_theme.dart';
+import 'package:fitness_app/routes/app_router.dart';
+import 'package:fitness_app/shared/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 

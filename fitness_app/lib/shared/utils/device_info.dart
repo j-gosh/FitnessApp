@@ -22,13 +22,6 @@ enum DevicePlatform {
 }
 
 class DeviceScreenInfo {
-  final Size screenSize;
-  final double devicePixelRatio;
-  final DeviceType deviceType;
-  final DevicePlatform platform;
-  final String deviceModel;
-  final String osVersion;
-
   const DeviceScreenInfo({
     required this.screenSize,
     required this.devicePixelRatio,
@@ -37,6 +30,13 @@ class DeviceScreenInfo {
     required this.deviceModel,
     required this.osVersion,
   });
+
+  final Size screenSize;
+  final double devicePixelRatio;
+  final DeviceType deviceType;
+  final DevicePlatform platform;
+  final String deviceModel;
+  final String osVersion;
 
   bool get isPhone => deviceType == DeviceType.phone;
   bool get isTablet => deviceType == DeviceType.tablet;
