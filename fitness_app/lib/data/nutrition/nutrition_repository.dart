@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fitness_app/data/core/failures.dart';
+import 'package:fitness_app/data/nutrition/calculations.dart';
 import 'package:fitness_app/data/nutrition/nutrition_entry.dart';
 import 'package:fitness_app/data/nutrition/recipe.dart';
 import 'package:fitness_app/data/nutrition/recipe_component.dart';
@@ -132,17 +133,14 @@ class NutritionRepository {
 
   Future<Either<Failure, void>> saveMacroTargets({
     required String userId,
-    required int calories,
-    required int protein,
-    required int fat,
-    required int carbs,
+    required MacroTargets targets,
   }) {
     return _guard(
       () => _macroTargets(userId).set({
-        'calories': calories,
-        'protein': protein,
-        'fat': fat,
-        'carbs': carbs,
+        'calories': targets.calories,
+        'protein': targets.protein,
+        'fat': targets.fat,
+        'carbs': targets.carbs,
       }),
     );
   }

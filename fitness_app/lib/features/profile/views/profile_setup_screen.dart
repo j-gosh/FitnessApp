@@ -1,4 +1,4 @@
-import 'package:fitness_app/data/nutrition/calculations.dart';
+import 'package:fitness_app/data/user/user.dart';
 import 'package:fitness_app/features/profile/providers/profile_setup_provider.dart';
 import 'package:fitness_app/routes/route_names.dart';
 import 'package:flutter/material.dart';
@@ -48,7 +48,7 @@ class ProfileSetupScreen extends HookConsumerWidget {
           _BasicInfoPage(onNext: nextPage),
           _ActivityGoalPage(onNext: nextPage),
           _GoalReasonPage(onNext: nextPage),
-          _SummaryPage(),
+          const _SummaryPage(),
         ],
       ),
     );
@@ -65,7 +65,6 @@ class _BasicInfoPage extends HookConsumerWidget {
     final setup = ref.watch(profileSetupProvider);
     final nameController = useTextEditingController(text: setup.name);
 
-    const genders = ['Male', 'Female'];
     const ages = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
       31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
       46, 47, 48, 49, 50, 55, 60, 65, 70, 75, 80];
@@ -87,20 +86,20 @@ class _BasicInfoPage extends HookConsumerWidget {
             onChanged: (v) => notifier.update((s) => s.copyWith(name: v)),
           ),
           const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            value: setup.gender.isEmpty ? null : setup.gender,
+          DropdownButtonFormField<Gender>(
+            initialValue: setup.gender,
             decoration: const InputDecoration(
               labelText: 'Gender',
               border: OutlineInputBorder(),
             ),
-            items: genders
-                .map((g) => DropdownMenuItem(value: g, child: Text(g)))
+            items: Gender.values
+                .map((g) => DropdownMenuItem(value: g, child: Text(g.label)))
                 .toList(),
             onChanged: (v) => notifier.update((s) => s.copyWith(gender: v)),
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
-            value: setup.age == 0 ? null : setup.age,
+            initialValue: setup.age == 0 ? null : setup.age,
             decoration: const InputDecoration(
               labelText: 'Age',
               border: OutlineInputBorder(),
@@ -140,7 +139,7 @@ class _BasicInfoPage extends HookConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: setup.name.isNotEmpty && setup.gender.isNotEmpty && setup.age > 0
+              onPressed: setup.name.isNotEmpty && setup.gender != null && setup.age > 0
                   ? onNext
                   : null,
               child: const Text('Next'),
@@ -161,15 +160,6 @@ class _ActivityGoalPage extends HookConsumerWidget {
     final notifier = ref.read(profileSetupProvider.notifier);
     final setup = ref.watch(profileSetupProvider);
 
-    const activities = [
-      'Sedentary Lifestyle',
-      'Slighty Active Lifestlye',
-      'Moderately Active Lifestyle',
-      'Active Lifestyle',
-      'Very Active Lifestyle',
-    ];
-    const goals = ['Lose Weight', 'Gain Weight'];
-
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -180,27 +170,35 @@ class _ActivityGoalPage extends HookConsumerWidget {
           const SizedBox(height: 24),
           const Text('What is your baseline activity level?'),
           const SizedBox(height: 8),
-          ...activities.asMap().entries.map((e) => RadioListTile<String>(
-                title: Text(e.value),
-                value: e.value,
-                groupValue: setup.activityLevel,
-                onChanged: (v) => notifier.update((s) => s.copyWith(activityLevel: v)),
-              )),
+          RadioGroup<ActivityLevel>(
+            groupValue: setup.activityLevel,
+            onChanged: (v) => notifier.update((s) => s.copyWith(activityLevel: v)),
+            child: Column(
+              children: [
+                for (final level in ActivityLevel.values)
+                  RadioListTile(title: Text(level.label), value: level),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
           const Text('What is your goal?'),
           const SizedBox(height: 8),
-          ...goals.map((g) => RadioListTile<String>(
-                title: Text(g),
-                value: g,
-                groupValue: setup.fitnessGoal,
-                onChanged: (v) => notifier.update((s) => s.copyWith(fitnessGoal: v)),
-              )),
+          RadioGroup<FitnessGoal>(
+            groupValue: setup.fitnessGoal,
+            onChanged: (v) => notifier.update((s) => s.copyWith(fitnessGoal: v)),
+            child: Column(
+              children: [
+                for (final goal in FitnessGoal.values)
+                  RadioListTile(title: Text(goal.label), value: goal),
+              ],
+            ),
+          ),
           const SizedBox(height: 32),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed:
-                  setup.activityLevel.isNotEmpty && setup.fitnessGoal.isNotEmpty ? onNext : null,
+                  setup.activityLevel != null && setup.fitnessGoal != null ? onNext : null,
               child: const Text('Next'),
             ),
           ),
@@ -219,15 +217,7 @@ class _GoalReasonPage extends HookConsumerWidget {
     final notifier = ref.read(profileSetupProvider.notifier);
     final setup = ref.watch(profileSetupProvider);
 
-    final loseReasons = [
-      'Lack of time', 'Did not enjoy healthier food', 'Difficult to make food choices',
-      'Social eating and events', 'Food cravings', 'Lack of progress',
-    ];
-    final gainReasons = [
-      'Competitive sport performance', 'Gain muscle for general fitness',
-      'I am underweight', 'My healthcare provider suggested it', 'Other',
-    ];
-    final reasons = setup.fitnessGoal == 'Lose Weight' ? loseReasons : gainReasons;
+    final reasons = setup.fitnessGoal?.reasons ?? const [];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -237,12 +227,16 @@ class _GoalReasonPage extends HookConsumerWidget {
           const Text('What is your main reason?',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 16),
-          ...reasons.map((r) => RadioListTile<String>(
-                title: Text(r),
-                value: r,
-                groupValue: setup.goalReason,
-                onChanged: (v) => notifier.update((s) => s.copyWith(goalReason: v)),
-              )),
+          RadioGroup<String>(
+            groupValue: setup.goalReason,
+            onChanged: (v) => notifier.update((s) => s.copyWith(goalReason: v)),
+            child: Column(
+              children: [
+                for (final reason in reasons)
+                  RadioListTile(title: Text(reason), value: reason),
+              ],
+            ),
+          ),
           const SizedBox(height: 32),
           SizedBox(
             width: double.infinity,
@@ -264,14 +258,8 @@ class _SummaryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final setup = ref.watch(profileSetupProvider);
 
-    final calc = Calculations();
-    final calories = calc.calculateDailyCalorieIntake(
-      setup.age, setup.gender, setup.weightKg.round(),
-      setup.heightCm, setup.activityLevel, setup.fitnessGoal,
-    );
-    final protein = calc.calculateDvProtein(calories, setup.fitnessGoal);
-    final fat = calc.calculateDvFat(calories, setup.fitnessGoal);
-    final carbs = calc.calculateDvCarbs(calories, setup.fitnessGoal);
+    final targets = setup.macroTargets;
+    if (targets == null) return const SizedBox.shrink();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -283,21 +271,21 @@ class _SummaryPage extends ConsumerWidget {
           const SizedBox(height: 16),
           _InfoRow('Name', setup.name),
           _InfoRow('Age', '${setup.age}'),
-          _InfoRow('Gender', setup.gender),
+          _InfoRow('Gender', setup.gender?.label ?? ''),
           _InfoRow('Weight', '${setup.weightKg} kg'),
           _InfoRow('Height', '${setup.heightCm} cm'),
-          _InfoRow('Activity', setup.activityLevel),
-          _InfoRow('Goal', setup.fitnessGoal),
+          _InfoRow('Activity', setup.activityLevel?.label ?? ''),
+          _InfoRow('Goal', setup.fitnessGoal?.label ?? ''),
           _InfoRow('Reason', setup.goalReason),
           const Divider(height: 32),
           const Text('Recommended Daily Macros',
               style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            _MacroChip('Calories', '$calories'),
-            _MacroChip('Protein', '${protein}g'),
-            _MacroChip('Fat', '${fat}g'),
-            _MacroChip('Carbs', '${carbs}g'),
+            _MacroChip('Calories', '${targets.calories}'),
+            _MacroChip('Protein', '${targets.protein}g'),
+            _MacroChip('Fat', '${targets.fat}g'),
+            _MacroChip('Carbs', '${targets.carbs}g'),
           ]),
           const SizedBox(height: 32),
           SizedBox(
@@ -306,12 +294,7 @@ class _SummaryPage extends ConsumerWidget {
               onPressed: setup.isSaving
                   ? null
                   : () async {
-                      await ref.read(profileSetupProvider.notifier).save(
-                            calories: calories,
-                            protein: protein,
-                            fat: fat,
-                            carbs: carbs,
-                          );
+                      await ref.read(profileSetupProvider.notifier).save();
                       if (context.mounted) context.goNamed(RouteNames.home);
                     },
               child: setup.isSaving

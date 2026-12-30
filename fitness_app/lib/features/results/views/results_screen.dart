@@ -83,7 +83,7 @@ class ResultsScreen extends ConsumerWidget {
                   ),
                 const SizedBox(height: 16),
                 // Goal card
-                if (user != null && user.fitnessGoal.isNotEmpty)
+                if (user?.fitnessGoal case final goal?)
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -94,7 +94,7 @@ class ResultsScreen extends ConsumerWidget {
                               style: TextStyle(
                                   fontWeight: FontWeight.bold, fontSize: 16)),
                           const SizedBox(height: 8),
-                          Text(user.fitnessGoal,
+                          Text(goal.label,
                               style: const TextStyle(
                                   fontSize: 18, color: Colors.black54)),
                         ],

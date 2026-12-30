@@ -45,7 +45,6 @@ class AuthRepository {
   Future<Either<Failure, User>> signUpWithEmailAndPassword({
     required String email,
     required String password,
-    required String name,
   }) async {
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure());
@@ -60,18 +59,9 @@ class AuthRepository {
       final uid = result.user?.uid;
       if (uid == null) return const Left(fallback);
 
-      // Body stats stay empty until the profile setup screen fills them in.
-      final user = User(
+      final user = User.newAccount(
         id: uid,
-        name: name,
         email: email,
-        age: 0,
-        gender: '',
-        weight: 0.0,
-        height: 0.0,
-        activityLevel: '',
-        fitnessGoal: '',
-        goalReason: '',
         createdAt: DateTime.now(),
       );
       final created = await userRepository.createUser(user);

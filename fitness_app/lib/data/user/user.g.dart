@@ -11,11 +11,23 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
   name: json['name'] as String,
   email: json['email'] as String,
   age: (json['age'] as num).toInt(),
-  gender: json['gender'] as String,
+  gender: $enumDecodeNullable(
+    _$GenderEnumMap,
+    json['gender'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
   weight: (json['weight'] as num).toDouble(),
   height: (json['height'] as num).toDouble(),
-  activityLevel: json['activityLevel'] as String,
-  fitnessGoal: json['fitnessGoal'] as String,
+  activityLevel: $enumDecodeNullable(
+    _$ActivityLevelEnumMap,
+    json['activityLevel'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
+  fitnessGoal: $enumDecodeNullable(
+    _$FitnessGoalEnumMap,
+    json['fitnessGoal'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
+  ),
   goalReason: json['goalReason'] as String,
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: json['updatedAt'] == null
@@ -28,12 +40,27 @@ Map<String, dynamic> _$UserToJson(User instance) => <String, dynamic>{
   'name': instance.name,
   'email': instance.email,
   'age': instance.age,
-  'gender': instance.gender,
+  'gender': _$GenderEnumMap[instance.gender],
   'weight': instance.weight,
   'height': instance.height,
-  'activityLevel': instance.activityLevel,
-  'fitnessGoal': instance.fitnessGoal,
+  'activityLevel': _$ActivityLevelEnumMap[instance.activityLevel],
+  'fitnessGoal': _$FitnessGoalEnumMap[instance.fitnessGoal],
   'goalReason': instance.goalReason,
   'createdAt': instance.createdAt.toIso8601String(),
   'updatedAt': instance.updatedAt?.toIso8601String(),
+};
+
+const _$GenderEnumMap = {Gender.female: 'Female', Gender.male: 'Male'};
+
+const _$ActivityLevelEnumMap = {
+  ActivityLevel.sedentary: 'Sedentary Lifestyle',
+  ActivityLevel.light: 'Slighty Active Lifestlye',
+  ActivityLevel.moderate: 'Moderately Active Lifestyle',
+  ActivityLevel.active: 'Active Lifestyle',
+  ActivityLevel.veryActive: 'Very Active Lifestyle',
+};
+
+const _$FitnessGoalEnumMap = {
+  FitnessGoal.loseWeight: 'Lose Weight',
+  FitnessGoal.gainWeight: 'Gain Weight',
 };

@@ -22,11 +22,11 @@ final _user = User(
   name: 'Sam',
   email: 'sam@example.com',
   age: 30,
-  gender: 'Female',
+  gender: Gender.female,
   weight: 60.5,
   height: 170,
-  activityLevel: 'Active Lifestyle',
-  fitnessGoal: 'Lose Weight',
+  activityLevel: ActivityLevel.active,
+  fitnessGoal: FitnessGoal.loseWeight,
   goalReason: 'Food cravings',
   createdAt: DateTime(2026),
 );
@@ -43,7 +43,10 @@ void main() {
         networkInfo: _FakeNetworkInfo(connected: connected),
       ),
       nutritionRepository: NutritionRepository(firestore: firestore),
-    ).save(user: _user, calories: 1800, protein: 180, fat: 40, carbs: 180);
+    ).save(
+      user: _user,
+      targets: (calories: 1800, protein: 180, fat: 40, carbs: 180),
+    );
   }
 
   test('saves the profile and the macro targets', () async {

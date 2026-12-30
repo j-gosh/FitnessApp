@@ -1,4 +1,6 @@
 import 'package:fitness_app/data/auth/auth_providers.dart';
+import 'package:fitness_app/data/nutrition/calculations.dart';
+import 'package:fitness_app/data/user/user.dart';
 import 'package:fitness_app/services/profile_setup_service.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -7,33 +9,51 @@ class ProfileSetupState {
   const ProfileSetupState({
     this.name = '',
     this.age = 0,
-    this.gender = '',
+    this.gender,
     this.weightKg = 0.0,
     this.heightCm = 0.0,
-    this.activityLevel = '',
-    this.fitnessGoal = '',
+    this.activityLevel,
+    this.fitnessGoal,
     this.goalReason = '',
     this.isSaving = false,
   });
 
   final String name;
   final int age;
-  final String gender;
+  final Gender? gender;
   final double weightKg;
   final double heightCm;
-  final String activityLevel;
-  final String fitnessGoal;
+  final ActivityLevel? activityLevel;
+  final FitnessGoal? fitnessGoal;
   final String goalReason;
   final bool isSaving;
+
+  /// Null until every answer the calculation needs is there.
+  MacroTargets? get macroTargets {
+    final gender = this.gender;
+    final activityLevel = this.activityLevel;
+    final fitnessGoal = this.fitnessGoal;
+    if (gender == null || activityLevel == null || fitnessGoal == null) {
+      return null;
+    }
+    return const Calculations().macroTargets(
+      age: age,
+      gender: gender,
+      weightKg: weightKg,
+      heightCm: heightCm,
+      activityLevel: activityLevel,
+      goal: fitnessGoal,
+    );
+  }
 
   ProfileSetupState copyWith({
     String? name,
     int? age,
-    String? gender,
+    Gender? gender,
     double? weightKg,
     double? heightCm,
-    String? activityLevel,
-    String? fitnessGoal,
+    ActivityLevel? activityLevel,
+    FitnessGoal? fitnessGoal,
     String? goalReason,
     bool? isSaving,
   }) {
@@ -60,14 +80,10 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
   }
 
   /// Saves the completed profile together with its macro targets.
-  Future<void> save({
-    required int calories,
-    required int protein,
-    required int fat,
-    required int carbs,
-  }) async {
+  Future<void> save() async {
     final currentUser = ref.read(currentUserProvider);
-    if (currentUser == null) return;
+    final targets = state.macroTargets;
+    if (currentUser == null || targets == null) return;
 
     state = state.copyWith(isSaving: true);
     try {
@@ -82,10 +98,7 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
               fitnessGoal: state.fitnessGoal,
               goalReason: state.goalReason,
             ),
-            calories: calories,
-            protein: protein,
-            fat: fat,
-            carbs: carbs,
+            targets: targets,
           );
     } finally {
       state = state.copyWith(isSaving: false);

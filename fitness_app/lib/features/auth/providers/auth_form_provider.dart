@@ -32,7 +32,6 @@ class AuthFormNotifier extends Notifier<AuthFormState> {
         ? await repository.signUpWithEmailAndPassword(
             email: email,
             password: password,
-            name: email.split('@')[0], // Simple name from email
           )
         : await repository.signInWithEmailAndPassword(
             email: email,

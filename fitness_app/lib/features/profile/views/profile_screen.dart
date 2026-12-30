@@ -44,14 +44,14 @@ class ProfileScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           _Section('Body Stats', [
             _Row('Age', '${user.age}'),
-            _Row('Gender', user.gender),
+            _Row('Gender', user.gender?.label ?? ''),
             _Row('Weight', '${user.weight} kg'),
             _Row('Height', '${user.height} cm'),
           ]),
           const SizedBox(height: 16),
           _Section('Goals', [
-            _Row('Activity Level', user.activityLevel),
-            _Row('Fitness Goal', user.fitnessGoal),
+            _Row('Activity Level', user.activityLevel?.label ?? ''),
+            _Row('Fitness Goal', user.fitnessGoal?.label ?? ''),
             _Row('Reason', user.goalReason),
           ]),
         ],

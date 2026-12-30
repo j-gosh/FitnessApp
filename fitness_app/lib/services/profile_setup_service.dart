@@ -1,4 +1,5 @@
 import 'package:fitness_app/data/core/failures.dart';
+import 'package:fitness_app/data/nutrition/calculations.dart';
 import 'package:fitness_app/data/nutrition/nutrition_providers.dart';
 import 'package:fitness_app/data/nutrition/nutrition_repository.dart';
 import 'package:fitness_app/data/user/user.dart';
@@ -27,19 +28,13 @@ class ProfileSetupService {
   /// are saved even if the profile fails. Returns the first failure, if any.
   Future<Either<Failure, void>> save({
     required User user,
-    required int calories,
-    required int protein,
-    required int fat,
-    required int carbs,
+    required MacroTargets targets,
   }) async {
     final profile = await userRepository.updateUser(user);
-    final targets = await nutritionRepository.saveMacroTargets(
+    final savedTargets = await nutritionRepository.saveMacroTargets(
       userId: user.id,
-      calories: calories,
-      protein: protein,
-      fat: fat,
-      carbs: carbs,
+      targets: targets,
     );
-    return profile.flatMap((_) => targets);
+    return profile.flatMap((_) => savedTargets);
   }
 }

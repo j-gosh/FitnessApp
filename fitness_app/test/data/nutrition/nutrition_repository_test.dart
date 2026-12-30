@@ -124,10 +124,7 @@ void main() {
 
     await repository.saveMacroTargets(
       userId: 'u1',
-      calories: 2000,
-      protein: 150,
-      fat: 60,
-      carbs: 200,
+      targets: (calories: 2000, protein: 150, fat: 60, carbs: 200),
     );
 
     final doc = await firestore.doc('userDailyMacroTotals/u1').get();
