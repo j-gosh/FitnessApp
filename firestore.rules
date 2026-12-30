@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Users can only reach their own data. Anything not listed here is denied.
+//
+// Conditions are repeated inline because the fake that tests this file
+// (fitness_app/test/firestore_rules_test.dart) doesn't support functions.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Profile and goals
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /userDailyMacroTotals/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /goals/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Nutrition, with one subcollection per day
+    match /userDailyMacros/{uid}/{date}/{docId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /breakfastItems/{uid}/{date}/{entryId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /lunchItems/{uid}/{date}/{entryId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /dinnerItems/{uid}/{date}/{entryId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /snackItems/{uid}/{date}/{entryId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /usersData/{uid}/recipes/{recipeId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Workouts
+    match /workoutHistory/{uid}/dailyData/{date} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    match /exercises/{programId} {
+      allow read: if request.auth != null;
+    }
+  }
+}
