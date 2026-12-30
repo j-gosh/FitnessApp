@@ -45,7 +45,7 @@ class AddFoodNotifier extends Notifier<void> {
       imageUrl: product['imageUrl'] as String?,
     ));
 
-    final totals = ref.read(dailyMacrosProvider).valueOrNull;
+    final totals = ref.read(dailyMacrosProvider).value;
     await repo.updateDailyMacros(
       userId: userId,
       date: date,

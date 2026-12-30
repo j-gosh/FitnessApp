@@ -84,7 +84,7 @@ class _MacroBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final consumed = dailyMacros.valueOrNull;
+    final consumed = dailyMacros.value;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       color: Theme.of(context).colorScheme.surfaceContainerHighest,

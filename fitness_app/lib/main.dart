@@ -20,8 +20,11 @@ Future<void> main() async {
   Hive.registerAdapters();
 
   runApp(
-    const ProviderScope(
-      child: MainApp(),
+    ProviderScope(
+      // Riverpod 3 retries failed providers for about 40 seconds, showing a
+      // loading state meanwhile. Show errors right away instead.
+      retry: (_, _) => null,
+      child: const MainApp(),
     ),
   );
 }

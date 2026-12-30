@@ -9,7 +9,7 @@ class ResultsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final steps = ref.watch(recentStepsProvider).valueOrNull ?? 0;
+    final steps = ref.watch(recentStepsProvider).value ?? 0;
     final user = ref.watch(currentUserProvider);
     final goalsAsync = ref.watch(userGoalsProvider);
     final exerciseAsync = ref.watch(exerciseHistoryProvider);
@@ -102,7 +102,7 @@ class ResultsScreen extends ConsumerWidget {
                     ),
                   ),
                 // Workout history
-                if (exerciseAsync.valueOrNull?.isNotEmpty ?? false) ...[
+                if (exerciseAsync.value?.isNotEmpty ?? false) ...[
                   const SizedBox(height: 16),
                   const Text('Workout History',
                       style: TextStyle(

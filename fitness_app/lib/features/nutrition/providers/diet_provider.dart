@@ -2,6 +2,7 @@ import 'package:fitness_app/data/auth/auth_providers.dart';
 import 'package:fitness_app/data/nutrition/nutrition_entry.dart';
 import 'package:fitness_app/data/nutrition/nutrition_providers.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/legacy.dart';
 
 // Selected date for the diet tab
 final selectedDateProvider = StateProvider<DateTime>((ref) => DateTime.now());
