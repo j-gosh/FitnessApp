@@ -55,7 +55,20 @@ class AuthScreen extends HookConsumerWidget {
                 }
               },
               loading: () => const CircularProgressIndicator(),
-              error: (error, stack) => Text('Auth Error: $error'),
+              error: (_, _) => Column(
+                children: [
+                  const Text("Couldn't load your profile."),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => ref.invalidate(authStateProvider),
+                    child: const Text('Try again'),
+                  ),
+                  TextButton(
+                    onPressed: formNotifier.signOut,
+                    child: const Text('Sign Out'),
+                  ),
+                ],
+              ),
             ),
             
             const SizedBox(height: 32),

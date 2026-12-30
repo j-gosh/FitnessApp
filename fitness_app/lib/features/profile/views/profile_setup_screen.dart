@@ -1,9 +1,8 @@
 import 'package:fitness_app/data/user/user.dart';
+import 'package:fitness_app/features/profile/providers/profile_provider.dart';
 import 'package:fitness_app/features/profile/providers/profile_setup_provider.dart';
-import 'package:fitness_app/routes/route_names.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class ProfileSetupScreen extends HookConsumerWidget {
@@ -13,6 +12,8 @@ class ProfileSetupScreen extends HookConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pageController = usePageController();
     final currentPage = useState(0);
+    final isSaving =
+        ref.watch(profileSetupProvider.select((setup) => setup.isSaving));
 
     void nextPage() {
       if (currentPage.value < 3) {
@@ -38,8 +39,18 @@ class ProfileSetupScreen extends HookConsumerWidget {
       appBar: AppBar(
         title: Text('Setup (${currentPage.value + 1}/4)'),
         leading: currentPage.value > 0
-            ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: prevPage)
+            ? IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: isSaving ? null : prevPage,
+              )
             : null,
+        actions: [
+          TextButton(
+            onPressed:
+                isSaving ? null : ref.read(profileProvider.notifier).signOut,
+            child: const Text('Sign Out'),
+          ),
+        ],
       ),
       body: PageView(
         controller: pageController,
@@ -64,10 +75,12 @@ class _BasicInfoPage extends HookConsumerWidget {
     final notifier = ref.read(profileSetupProvider.notifier);
     final setup = ref.watch(profileSetupProvider);
     final nameController = useTextEditingController(text: setup.name);
+    final weightController =
+        useTextEditingController(text: _numberText(setup.weightKg));
+    final heightController =
+        useTextEditingController(text: _numberText(setup.heightCm));
 
-    const ages = [18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-      31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45,
-      46, 47, 48, 49, 50, 55, 60, 65, 70, 75, 80];
+    final ages = [for (var age = 18; age <= 90; age++) age];
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -99,7 +112,7 @@ class _BasicInfoPage extends HookConsumerWidget {
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
-            initialValue: setup.age == 0 ? null : setup.age,
+            initialValue: ages.contains(setup.age) ? setup.age : null,
             decoration: const InputDecoration(
               labelText: 'Age',
               border: OutlineInputBorder(),
@@ -113,25 +126,29 @@ class _BasicInfoPage extends HookConsumerWidget {
           Row(children: [
             Expanded(
               child: TextField(
-                keyboardType: TextInputType.number,
+                controller: weightController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Weight (kg)',
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => notifier
-                    .update((s) => s.copyWith(weightKg: double.tryParse(v) ?? s.weightKg)),
+                    .update((s) => s.copyWith(weightKg: _parseNumber(v))),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: TextField(
-                keyboardType: TextInputType.number,
+                controller: heightController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Height (cm)',
                   border: OutlineInputBorder(),
                 ),
                 onChanged: (v) => notifier
-                    .update((s) => s.copyWith(heightCm: double.tryParse(v) ?? s.heightCm)),
+                    .update((s) => s.copyWith(heightCm: _parseNumber(v))),
               ),
             ),
           ]),
@@ -139,9 +156,7 @@ class _BasicInfoPage extends HookConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: setup.name.isNotEmpty && setup.gender != null && setup.age > 0
-                  ? onNext
-                  : null,
+              onPressed: setup.isBasicInfoComplete ? onNext : null,
               child: const Text('Next'),
             ),
           ),
@@ -185,7 +200,9 @@ class _ActivityGoalPage extends HookConsumerWidget {
           const SizedBox(height: 8),
           RadioGroup<FitnessGoal>(
             groupValue: setup.fitnessGoal,
-            onChanged: (v) => notifier.update((s) => s.copyWith(fitnessGoal: v)),
+            onChanged: (v) {
+              if (v != null) notifier.setFitnessGoal(v);
+            },
             child: Column(
               children: [
                 for (final goal in FitnessGoal.values)
@@ -197,8 +214,7 @@ class _ActivityGoalPage extends HookConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed:
-                  setup.activityLevel != null && setup.fitnessGoal != null ? onNext : null,
+              onPressed: setup.isGoalComplete ? onNext : null,
               child: const Text('Next'),
             ),
           ),
@@ -241,7 +257,7 @@ class _GoalReasonPage extends HookConsumerWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: setup.goalReason.isNotEmpty ? onNext : null,
+              onPressed: setup.isReasonComplete ? onNext : null,
               child: const Text('Next'),
             ),
           ),
@@ -288,15 +304,19 @@ class _SummaryPage extends ConsumerWidget {
             _MacroChip('Carbs', '${targets.carbs}g'),
           ]),
           const SizedBox(height: 32),
+          if (setup.error case final error?) ...[
+            Text(
+              error,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+            const SizedBox(height: 16),
+          ],
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: setup.isSaving
                   ? null
-                  : () async {
-                      await ref.read(profileSetupProvider.notifier).save();
-                      if (context.mounted) context.goNamed(RouteNames.home);
-                    },
+                  : ref.read(profileSetupProvider.notifier).save,
               child: setup.isSaving
                   ? const CircularProgressIndicator()
                   : const Text('Save & Continue'),
@@ -307,6 +327,17 @@ class _SummaryPage extends ConsumerWidget {
     );
   }
 }
+
+/// The text for a weight or height field, empty while it has no answer.
+String _numberText(double value) {
+  if (value == 0) return '';
+  return value == value.roundToDouble() ? '${value.round()}' : '$value';
+}
+
+/// Zero when [text] isn't a number, which keeps the page incomplete. Accepts a
+/// decimal comma, because some keyboards only offer that.
+double _parseNumber(String text) =>
+    double.tryParse(text.trim().replaceAll(',', '.')) ?? 0;
 
 class _InfoRow extends StatelessWidget {
   const _InfoRow(this.label, this.value);

@@ -16,7 +16,7 @@ class AuthRepository {
   final UserRepository userRepository;
   final NetworkInfo networkInfo;
 
-  Future<Either<Failure, User>> signInWithEmailAndPassword({
+  Future<Either<Failure, void>> signInWithEmailAndPassword({
     required String email,
     required String password,
   }) async {
@@ -26,15 +26,11 @@ class AuthRepository {
 
     const fallback = AuthFailure('Authentication failed');
     try {
-      final result = await firebaseAuth.signInWithEmailAndPassword(
+      await firebaseAuth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
-      final uid = result.user?.uid;
-      if (uid == null) return const Left(fallback);
-
-      final user = await userRepository.getUser(uid);
-      return user.mapLeft((_) => fallback);
+      return const Right(null);
     } on firebase_auth.FirebaseAuthException catch (e) {
       return Left(AuthFailure(e.message ?? fallback.message));
     } catch (_) {
@@ -42,7 +38,7 @@ class AuthRepository {
     }
   }
 
-  Future<Either<Failure, User>> signUpWithEmailAndPassword({
+  Future<Either<Failure, void>> signUpWithEmailAndPassword({
     required String email,
     required String password,
   }) async {
@@ -64,8 +60,10 @@ class AuthRepository {
         email: email,
         createdAt: DateTime.now(),
       );
-      final created = await userRepository.createUser(user);
-      return created.bimap((_) => fallback, (_) => user);
+      // The account exists by now, so a failed write isn't a failed sign-up.
+      // Profile setup writes the document again.
+      await userRepository.createUser(user);
+      return const Right(null);
     } on firebase_auth.FirebaseAuthException catch (e) {
       return Left(AuthFailure(e.message ?? fallback.message));
     } catch (_) {
@@ -81,13 +79,6 @@ class AuthRepository {
       return const Left(AuthFailure('Failed to sign out'));
     }
   }
-
-  /// Null when signed out or when the profile document can't be read.
-  Future<User?> getCurrentUser() => _profileOf(firebaseAuth.currentUser);
-
-  /// Emits null when signed out or when the profile document can't be read.
-  Stream<User?> watchAuthState() =>
-      firebaseAuth.authStateChanges().asyncMap(_profileOf);
 
   Future<Either<Failure, void>> resetPassword(String email) async {
     if (!await networkInfo.isConnected) {
@@ -125,11 +116,5 @@ class AuthRepository {
     } catch (_) {
       return const Left(fallback);
     }
-  }
-
-  Future<User?> _profileOf(firebase_auth.User? firebaseUser) async {
-    if (firebaseUser == null) return null;
-    final profile = await userRepository.getUser(firebaseUser.uid);
-    return profile.toNullable();
   }
 }

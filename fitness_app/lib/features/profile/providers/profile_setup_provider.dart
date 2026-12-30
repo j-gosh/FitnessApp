@@ -16,6 +16,7 @@ class ProfileSetupState {
     this.fitnessGoal,
     this.goalReason = '',
     this.isSaving = false,
+    this.error,
   });
 
   final String name;
@@ -28,12 +29,30 @@ class ProfileSetupState {
   final String goalReason;
   final bool isSaving;
 
+  /// Why the last save failed.
+  final String? error;
+
+  bool get isBasicInfoComplete =>
+      name.trim().isNotEmpty &&
+      gender != null &&
+      age > 0 &&
+      weightKg > 0 &&
+      heightCm > 0;
+
+  bool get isGoalComplete => activityLevel != null && fitnessGoal != null;
+
+  bool get isReasonComplete =>
+      fitnessGoal?.reasons.contains(goalReason) ?? false;
+
   /// Null until every answer the calculation needs is there.
   MacroTargets? get macroTargets {
     final gender = this.gender;
     final activityLevel = this.activityLevel;
     final fitnessGoal = this.fitnessGoal;
-    if (gender == null || activityLevel == null || fitnessGoal == null) {
+    if (!isBasicInfoComplete ||
+        gender == null ||
+        activityLevel == null ||
+        fitnessGoal == null) {
       return null;
     }
     return const Calculations().macroTargets(
@@ -46,6 +65,7 @@ class ProfileSetupState {
     );
   }
 
+  /// Keeps every field that isn't passed, except [error], which is cleared.
   ProfileSetupState copyWith({
     String? name,
     int? age,
@@ -56,6 +76,7 @@ class ProfileSetupState {
     FitnessGoal? fitnessGoal,
     String? goalReason,
     bool? isSaving,
+    String? error,
   }) {
     return ProfileSetupState(
       name: name ?? this.name,
@@ -67,46 +88,71 @@ class ProfileSetupState {
       fitnessGoal: fitnessGoal ?? this.fitnessGoal,
       goalReason: goalReason ?? this.goalReason,
       isSaving: isSaving ?? this.isSaving,
+      error: error,
     );
   }
 }
 
 class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
+  /// Starts from what the profile already has, for accounts that were created
+  /// but never finished setup.
   @override
-  ProfileSetupState build() => const ProfileSetupState();
+  ProfileSetupState build() {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return const ProfileSetupState();
+    return ProfileSetupState(
+      name: user.name,
+      age: user.age,
+      gender: user.gender,
+      weightKg: user.weight,
+      heightCm: user.height,
+      activityLevel: user.activityLevel,
+      fitnessGoal: user.fitnessGoal,
+      goalReason: user.goalReason,
+    );
+  }
 
   void update(ProfileSetupState Function(ProfileSetupState) updater) {
     state = updater(state);
   }
 
-  /// Saves the completed profile together with its macro targets.
+  /// Clears the reason when the goal changes, because each goal has its own.
+  void setFitnessGoal(FitnessGoal goal) {
+    if (goal == state.fitnessGoal) return;
+    state = state.copyWith(fitnessGoal: goal, goalReason: '');
+  }
+
+  /// Saves the completed profile together with its macro targets. The router
+  /// opens home once the saved profile arrives through `authStateProvider`.
   Future<void> save() async {
     final currentUser = ref.read(currentUserProvider);
     final targets = state.macroTargets;
-    if (currentUser == null || targets == null) return;
+    if (state.isSaving || currentUser == null || targets == null) return;
 
     state = state.copyWith(isSaving: true);
-    try {
-      await ref.read(profileSetupServiceProvider).save(
-            user: currentUser.copyWith(
-              name: state.name,
-              age: state.age,
-              gender: state.gender,
-              weight: state.weightKg,
-              height: state.heightCm,
-              activityLevel: state.activityLevel,
-              fitnessGoal: state.fitnessGoal,
-              goalReason: state.goalReason,
-            ),
-            targets: targets,
-          );
-    } finally {
-      state = state.copyWith(isSaving: false);
-    }
+    final result = await ref.read(profileSetupServiceProvider).save(
+          user: currentUser.copyWith(
+            name: state.name.trim(),
+            age: state.age,
+            gender: state.gender,
+            weight: state.weightKg,
+            height: state.heightCm,
+            activityLevel: state.activityLevel,
+            fitnessGoal: state.fitnessGoal,
+            goalReason: state.goalReason,
+          ),
+          targets: targets,
+        );
+    // A successful save can close the screen before this returns.
+    if (!ref.mounted) return;
+    state = state.copyWith(
+      isSaving: false,
+      error: result.fold((failure) => failure.message, (_) => null),
+    );
   }
 }
 
 final profileSetupProvider =
-    NotifierProvider<ProfileSetupNotifier, ProfileSetupState>(
+    NotifierProvider.autoDispose<ProfileSetupNotifier, ProfileSetupState>(
   ProfileSetupNotifier.new,
 );

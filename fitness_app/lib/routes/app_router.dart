@@ -1,4 +1,5 @@
 import 'package:fitness_app/data/auth/auth_providers.dart';
+import 'package:fitness_app/data/user/user.dart';
 import 'package:fitness_app/features/auth/views/auth_screen.dart';
 import 'package:fitness_app/features/auth/views/splash_screen.dart';
 import 'package:fitness_app/features/home/views/home_screen.dart';
@@ -8,69 +9,75 @@ import 'package:fitness_app/features/profile/views/profile_setup_screen.dart';
 import 'package:fitness_app/features/results/views/results_screen.dart';
 import 'package:fitness_app/features/workout/views/programs_screen.dart';
 import 'package:fitness_app/routes/route_names.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider);
+  // Re-runs the redirect on auth changes. Watching the auth state instead would
+  // build a new router each time and lose the current location.
+  final authChanges = ValueNotifier(0);
+  ref.listen(authStateProvider, (_, _) => authChanges.value++);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/splash',
+    refreshListenable: authChanges,
+    redirect: (_, state) =>
+        authRedirect(ref.read(authStateProvider), state.matchedLocation),
     routes: [
       GoRoute(
         path: '/',
         name: RouteNames.home,
-        builder: (_, __) => const HomeScreen(
+        builder: (_, _) => const HomeScreen(
           tabs: [ProgramsScreen(), DietScreen(), ResultsScreen()],
         ),
       ),
       GoRoute(
         path: '/auth',
         name: RouteNames.auth,
-        builder: (_, __) => const AuthScreen(),
+        builder: (_, _) => const AuthScreen(),
       ),
       GoRoute(
         path: '/profile',
         name: RouteNames.profile,
-        builder: (_, __) => const ProfileScreen(),
+        builder: (_, _) => const ProfileScreen(),
       ),
       GoRoute(
         path: '/profile/setup',
         name: RouteNames.profileSetup,
-        builder: (_, __) => const ProfileSetupScreen(),
+        builder: (_, _) => const ProfileSetupScreen(),
       ),
       GoRoute(
         path: '/splash',
         name: RouteNames.splash,
-        builder: (_, __) => const SplashScreen(),
+        builder: (_, _) => const SplashScreen(),
       ),
     ],
-    redirect: (context, state) {
-      final loc = state.matchedLocation;
-      return authState.when(
-        data: (user) {
-          final isAuth = user != null;
-          if (loc == '/splash') {
-            return isAuth ? '/' : '/auth';
-          }
-
-          if (!isAuth) {
-            return loc == '/auth' ? null : '/auth';
-          }
-
-          // Authenticated — check if profile is complete
-          final profileIncomplete = user.age == 0 || user.name.isEmpty;
-          if (profileIncomplete && loc != '/profile/setup') {
-            return '/profile/setup';
-          }
-
-          if (loc == '/auth') return '/';
-
-          return null;
-        },
-        loading: () => loc == '/splash' ? null : '/splash',
-        error: (_, __) => '/auth',
-      );
-    },
   );
+  ref.onDispose(() {
+    router.dispose();
+    authChanges.dispose();
+  });
+  return router;
 });
+
+/// Where [location] should lead for the given auth state, or null to stay.
+///
+/// Returns the final destination in one step: go_router 16 runs the top-level
+/// redirect once per navigation, so a redirect to `/` isn't checked again.
+@visibleForTesting
+String? authRedirect(AsyncValue<User?> auth, String location) {
+  final user = auth.value;
+  final String target;
+  if (!auth.hasValue) {
+    target = auth.isLoading ? '/splash' : '/auth';
+  } else if (user == null) {
+    target = '/auth';
+  } else if (!user.isProfileComplete) {
+    target = '/profile/setup';
+  } else {
+    const entryScreens = {'/splash', '/auth', '/profile/setup'};
+    target = entryScreens.contains(location) ? '/' : location;
+  }
+  return target == location ? null : target;
+}

@@ -26,6 +26,25 @@ class UserRepository {
     }
   }
 
+  /// The profile as it changes, or null while the document doesn't exist.
+  ///
+  /// Only emits what the server confirmed: local writes it may still reject are
+  /// skipped, and so is a document that's only missing from the offline cache.
+  Stream<User?> watchUser(String id) {
+    return _userDoc(id)
+        .snapshots(includeMetadataChanges: true)
+        .where(
+          (doc) =>
+              !doc.metadata.hasPendingWrites &&
+              (doc.exists || !doc.metadata.isFromCache),
+        )
+        .map((doc) {
+          final data = doc.data();
+          return data == null ? null : User.fromJson(data);
+        })
+        .distinct();
+  }
+
   Future<Either<Failure, void>> createUser(User user) async {
     try {
       await _userDoc(user.id).set(user.toJson());

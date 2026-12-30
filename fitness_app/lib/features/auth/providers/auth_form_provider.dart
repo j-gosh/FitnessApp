@@ -37,8 +37,10 @@ class AuthFormNotifier extends Notifier<AuthFormState> {
             email: email,
             password: password,
           );
+    // Signing in can close the screen before this returns.
+    if (!ref.mounted) return;
     state = AuthFormState(
-      error: result.fold((failure) => failure.toString(), (_) => null),
+      error: result.fold((failure) => failure.message, (_) => null),
     );
   }
 
@@ -48,4 +50,6 @@ class AuthFormNotifier extends Notifier<AuthFormState> {
 }
 
 final authFormProvider =
-    NotifierProvider<AuthFormNotifier, AuthFormState>(AuthFormNotifier.new);
+    NotifierProvider.autoDispose<AuthFormNotifier, AuthFormState>(
+  AuthFormNotifier.new,
+);
