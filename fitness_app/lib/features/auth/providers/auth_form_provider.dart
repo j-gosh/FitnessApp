@@ -1,5 +1,7 @@
 import 'package:fitness_app/data/auth/auth_providers.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'auth_form_provider.g.dart';
 
 class AuthFormState {
   const AuthFormState({this.isLoading = false, this.error});
@@ -10,7 +12,8 @@ class AuthFormState {
 
 /// Runs the sign-in and sign-up form. A successful sign-in shows up through
 /// `authStateProvider`, which the router watches.
-class AuthFormNotifier extends Notifier<AuthFormState> {
+@riverpod
+class AuthFormNotifier extends _$AuthFormNotifier {
   @override
   AuthFormState build() => const AuthFormState();
 
@@ -48,8 +51,3 @@ class AuthFormNotifier extends Notifier<AuthFormState> {
 
   Future<void> signOut() => ref.read(authRepositoryProvider).signOut();
 }
-
-final authFormProvider =
-    NotifierProvider.autoDispose<AuthFormNotifier, AuthFormState>(
-  AuthFormNotifier.new,
-);

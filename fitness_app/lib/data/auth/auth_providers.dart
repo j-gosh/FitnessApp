@@ -3,26 +3,31 @@ import 'package:fitness_app/data/auth/auth_repository.dart';
 import 'package:fitness_app/data/core/core_providers.dart';
 import 'package:fitness_app/data/user/user.dart';
 import 'package:fitness_app/data/user/user_providers.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-final authRepositoryProvider = Provider<AuthRepository>((ref) {
+part 'auth_providers.g.dart';
+
+@Riverpod(keepAlive: true)
+AuthRepository authRepository(Ref ref) {
   return AuthRepository(
     firebaseAuth: ref.watch(firebaseAuthProvider),
     userRepository: ref.watch(userRepositoryProvider),
     networkInfo: ref.watch(networkInfoProvider),
   );
-});
+}
 
 /// The Firebase account, or null when signed out.
-final firebaseAccountProvider = StreamProvider<firebase_auth.User?>((ref) {
+@Riverpod(keepAlive: true)
+Stream<firebase_auth.User?> firebaseAccount(Ref ref) {
   return ref.watch(firebaseAuthProvider).authStateChanges();
-});
+}
 
 /// The signed-in user's profile, or null when signed out.
 ///
 /// Follows the profile document, so a saved profile shows up here. An account
 /// without a document gets an empty profile, which the router sends to setup.
-final authStateProvider = StreamProvider<User?>((ref) async* {
+@Riverpod(keepAlive: true)
+Stream<User?> authState(Ref ref) async* {
   final userRepository = ref.watch(userRepositoryProvider);
   final account = await ref.watch(firebaseAccountProvider.future);
   if (account == null) {
@@ -38,8 +43,7 @@ final authStateProvider = StreamProvider<User?>((ref) async* {
               createdAt: account.metadata.creationTime ?? DateTime.now(),
             ),
       );
-});
+}
 
-final currentUserProvider = Provider<User?>((ref) {
-  return ref.watch(authStateProvider).value;
-});
+@Riverpod(keepAlive: true)
+User? currentUser(Ref ref) => ref.watch(authStateProvider).value;

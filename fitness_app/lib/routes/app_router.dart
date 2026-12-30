@@ -11,9 +11,12 @@ import 'package:fitness_app/features/workout/views/programs_screen.dart';
 import 'package:fitness_app/routes/route_names.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-final routerProvider = Provider<GoRouter>((ref) {
+part 'app_router.g.dart';
+
+@Riverpod(keepAlive: true)
+GoRouter router(Ref ref) {
   // Re-runs the redirect on auth changes. Watching the auth state instead would
   // build a new router each time and lose the current location.
   final authChanges = ValueNotifier(0);
@@ -59,7 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     authChanges.dispose();
   });
   return router;
-});
+}
 
 /// Where [location] should lead for the given auth state, or null to stay.
 ///

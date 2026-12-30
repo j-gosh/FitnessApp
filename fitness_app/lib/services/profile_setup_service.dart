@@ -8,15 +8,18 @@ import 'package:fitness_app/data/user/user.dart';
 import 'package:fitness_app/data/user/user_providers.dart';
 import 'package:fitness_app/data/user/user_repository.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-final profileSetupServiceProvider = Provider<ProfileSetupService>((ref) {
+part 'profile_setup_service.g.dart';
+
+@Riverpod(keepAlive: true)
+ProfileSetupService profileSetupService(Ref ref) {
   return ProfileSetupService(
     userRepository: ref.watch(userRepositoryProvider),
     nutritionRepository: ref.watch(nutritionRepositoryProvider),
     networkInfo: ref.watch(networkInfoProvider),
   );
-});
+}
 
 class ProfileSetupService {
   const ProfileSetupService({

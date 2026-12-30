@@ -1,10 +1,13 @@
 import 'package:fitness_app/data/core/core_providers.dart';
 import 'package:fitness_app/data/user/user_repository.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-final userRepositoryProvider = Provider<UserRepository>((ref) {
+part 'user_providers.g.dart';
+
+@Riverpod(keepAlive: true)
+UserRepository userRepository(Ref ref) {
   return UserRepository(
     firestore: ref.watch(firestoreProvider),
     networkInfo: ref.watch(networkInfoProvider),
   );
-});
+}

@@ -2,7 +2,9 @@ import 'package:fitness_app/data/auth/auth_providers.dart';
 import 'package:fitness_app/data/nutrition/calculations.dart';
 import 'package:fitness_app/data/user/user.dart';
 import 'package:fitness_app/services/profile_setup_service.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'profile_setup_provider.g.dart';
 
 /// Ephemeral form state for the profile setup wizard.
 class ProfileSetupState {
@@ -93,7 +95,8 @@ class ProfileSetupState {
   }
 }
 
-class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
+@riverpod
+class ProfileSetupNotifier extends _$ProfileSetupNotifier {
   /// Starts from what the profile already has, for accounts that were created
   /// but never finished setup.
   @override
@@ -151,8 +154,3 @@ class ProfileSetupNotifier extends Notifier<ProfileSetupState> {
     );
   }
 }
-
-final profileSetupProvider =
-    NotifierProvider.autoDispose<ProfileSetupNotifier, ProfileSetupState>(
-  ProfileSetupNotifier.new,
-);
