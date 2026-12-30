@@ -53,7 +53,7 @@ class Calculations {
 
       default:
         final bmr =
-            ((10 * weight) + (6.25 * height) - (5 * age) - 5) * activityLevel;
+            ((10 * weight) + (6.25 * height) - (5 * age) + 5) * activityLevel;
         return bmr;
     }
   }
